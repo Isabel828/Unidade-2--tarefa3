@@ -2,6 +2,8 @@
 
 Firmware em C para Raspberry Pi Pico W que conecta à rede Wi-Fi, publica mensagens periódicas em um broker MQTT e mostra o estado da conexão em um display OLED. O processamento é dividido entre os dois núcleos do RP2040.
 
+<img src="docs/arquitetura.png" alt="Diagrama de arquitetura do firmware com MQTT" width="820">
+
 ### Funcionamento
 
 - **Núcleo 0:** inicializa o display OLED e o LED RGB, trata as mensagens de status vindas do núcleo 1, inicia o cliente MQTT e faz as publicações.
