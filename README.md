@@ -1,34 +1,49 @@
-# Unidade 2 — Tarefa 3 | Pico W e MQTT
+## Pico W com MQTT e Display OLED
 
-Projeto de estudo de sistemas embarcados escrito em **C**, direcionado ao **Raspberry Pi Pico W**.
+Firmware em C para Raspberry Pi Pico W que conecta à rede Wi-Fi, publica mensagens periódicas em um broker MQTT e mostra o estado da conexão em um display OLED. O processamento é dividido entre os dois núcleos do RP2040.
 
-## O que o código prevê
+### Funcionamento
 
-O arquivo `main.c` organiza inicialização de OLED, comunicação entre núcleos, tratamento de eventos de conexão Wi-Fi, fila circular de mensagens e envio periódico de mensagens `PING` por MQTT após obter IP.
+- **Núcleo 0:** inicializa o display OLED e o LED RGB, trata as mensagens de status vindas do núcleo 1, inicia o cliente MQTT e faz as publicações.
+- **Núcleo 1:** gerencia a conexão Wi-Fi.
+- Os núcleos trocam eventos por uma fila circular, evitando perda de mensagens.
+- Após obter endereço IP, o firmware publica `PING` no tópico `pico/PING` a cada 5 segundos.
 
-## Tecnologias
+### Tecnologias
 
-C · Raspberry Pi Pico SDK · CMake · Wi-Fi · MQTT/lwIP · OLED/I2C · PWM.
+C · Raspberry Pi Pico SDK · CMake · Wi-Fi (CYW43) · MQTT sobre lwIP · I2C (SSD1306) · Multicore (RP2040) · PWM
 
-## Arquivos encontrados
+### Estrutura
 
-```text
-Unidade-2--tarefa3/
-├── main.c
-├── main_auxiliar.c
-├── estado_mqtt.c/.h
-├── configura_geral.h
-├── funcoes_neopixel.h
-├── CMakeLists.txt
-└── pico_sdk_import.cmake
+| Arquivo | Responsabilidade |
+|---|---|
+| `main.c` | Núcleo 0: OLED, LED RGB, eventos e cliente MQTT |
+| `main_auxiliar.c` | Núcleo 1: conexão Wi-Fi |
+| `estado_mqtt.c/.h` | Exibição do estado da conexão no display |
+| `configura_geral.h` | Parâmetros de rede, broker, tópico e intervalos |
+
+### Configuração e compilação
+
+Preencha em `configura_geral.h` os dados da sua rede e do broker (não versione credenciais reais):
+
+```c
+#define WIFI_SSID "SUA_REDE_WIFI"
+#define WIFI_PASS "SUA_SENHA_WIFI"
+#define MQTT_BROKER_IP "IP_DO_BROKER"
 ```
 
-## Como compilar
+Requer Pico SDK, toolchain ARM e CMake. Os módulos `WIFI_/` e `OLED_/` (material da residência) devem estar na raiz do projeto.
 
-Instale previamente o Raspberry Pi Pico SDK, toolchain ARM e CMake. **Ainda não há instrução de build validada**, porque o `CMakeLists.txt` referencia módulos nos diretórios `WIFI_/` e `OLED_/` ausentes da listagem do repositório. Esses arquivos precisam ser restaurados ou os caminhos revisados antes de executar o processo de compilação.
+```bash
+mkdir build && cd build
+cmake ..
+make
+```
 
-## Próximas melhorias
+### Contexto
 
-Documentar periféricos conectados, dependências ausentes, configuração de rede sem credenciais versionadas e testes em hardware. Não foram alterados arquivos de código.
+Atividade da unidade 2 da residência tecnológica EmbarcaTech.
 
-**Contexto:** atividade acadêmica de sistemas embarcados.
+### Autora
+
+Isabel Conceição Sousa · [LinkedIn](https://www.linkedin.com/in/isabel-sousa-49b588197) · [GitHub](https://github.com/Isabel828)
